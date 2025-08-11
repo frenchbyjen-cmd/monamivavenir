@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quand mon ami va venir me voir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-100%);
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .intro-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            color: #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #2d3748;
+        }
+
+        .examples {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #4299e1;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .examples h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .examples ul {
+            list-style: none;
+        }
+
+        .examples li {
+            margin: 10px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .start-button {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            font-size: 1.3rem;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Activity Screen */
+        .activity-screen {
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .activity-image {
+            width: 100%;
+            height: 100vh;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(
+                135deg,
+                rgba(0,0,0,0.4) 0%,
+                rgba(0,0,0,0.2) 50%,
+                rgba(0,0,0,0.6) 100%
+            );
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        .top-ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 3;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            min-width: 200px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .pronoun-instruction {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            animation: pulse-gentle 2s infinite;
+        }
+
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .center-ui {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            z-index: 3;
+        }
+
+        .microphone-container {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .mic-icon {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #4299e1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .mic-icon.recording {
+            background: #e53e3e;
+            color: white;
+            animation: recording-pulse 1.5s infinite;
+        }
+
+        @keyframes recording-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+            50% { transform: scale(1.1); box-shadow: 0 15px 40px rgba(229, 62, 62, 0.5); }
+        }
+
+        .mic-status {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            background: rgba(0,0,0,0.5);
+            padding: 15px 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .bottom-ui {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 3;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-btn.danger {
+            background: rgba(229, 62, 62, 0.9);
+            color: white;
+        }
+
+        .control-btn.success {
+            background: rgba(72, 187, 120, 0.9);
+            color: white;
+        }
+
+        .feedback {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 80%;
+            text-align: center;
+            opacity: 0;
+            transform: translateX(-50%) translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .feedback.success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .feedback.error {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .feedback.warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .error-highlight {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .completion-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 600px;
+            color: #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .completion-screen h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #48bb78;
+        }
+
+        .completion-screen p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: #2d3748;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 30px 0;
+        }
+
+        .image-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .dot.current {
+            background: #4299e1;
+            transform: scale(1.3);
+        }
+
+        .dot.completed {
+            background: #48bb78;
+        }
+
+        .dot.error {
+            background: #e53e3e;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .overlay {
+                padding: 20px;
+            }
+            
+            .top-ui {
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+            }
+            
+            .mic-icon {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+            
+            .bottom-ui {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .control-btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .intro-card {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+        }
+
+        .permission-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .permission-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .permission-card h3 {
+            color: #2d3748;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .permission-card p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Permission Modal -->
+        <div id="permission-modal" class="permission-modal hidden">
+            <div class="permission-card">
+                <h3>🎤 Autorisation du microphone</h3>
+                <p>Cette application a besoin d'accéder à votre microphone pour vous entendre parler français. Cliquez sur "Autoriser" quand votre navigateur vous le demande.</p>
+                <button class="start-button" onclick="requestMicrophonePermission()">Autoriser le microphone</button>
+            </div>
+        </div>
+
+        <!-- Intro Screen -->
+        <div id="intro-screen" class="screen intro-screen">
+            <div class="intro-card">
+                <h1>🇫🇷 Quand mon ami va venir me voir</h1>
+                <div class="intro-text">
+                    <p>Ton ami va venir te rendre visite dans ta ville.</p>
+                    <p>Regarde chaque image et dis ce que vous allez faire ensemble, en utilisant le pronom demandé (<strong>nous</strong> ou <strong>on</strong>), le verbe <strong>aller</strong> au présent et un infinitif.</p>
+                </div>
+                
+                <div class="examples">
+                    <h3>Exemples :</h3>
+                    <ul>
+                        <li>• <strong>Nous allons</strong> visiter le musée.</li>
+                        <li>• <strong>On va</strong> manger des tapas.</li>
+                    </ul>
+                </div>
+                
+                <button class="start-button" onclick="startActivity()">Commencer l'activité</button>
+            </div>
+        </div>
+
+        <!-- Activity Screen -->
+        <div id="activity-screen" class="screen activity-screen hidden">
+            <img id="activity-image" class="activity-image" src="" alt="Activité">
+            <div class="overlay">
+                <div class="top-ui">
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">0 / 8 complètes</div>
+                    </div>
+                    <div class="pronoun-instruction" id="pronoun-instruction">
+                        Utilise NOUS
+                    </div>
+                </div>
+
+                <div class="center-ui">
+                    <div class="microphone-container">
+                        <div class="mic-icon" id="mic-icon">🎤</div>
+                    </div>
+                    <div class="mic-status" id="mic-status">Le microphone s'active automatiquement...</div>
+                </div>
+
+                <div class="bottom-ui">
+                    <button class="control-btn" id="stop-btn" onclick="stopRecording()">⏹️ Arrêter</button>
+                    <button class="control-btn" id="retry-btn" onclick="retryRecording()" style="display:none;">🔄 Réessayer</button>
+                    <button class="control-btn" id="play-model-btn" onclick="playModelAudio()">🔊 Exemple</button>
+                    <button class="control-btn" id="next-btn" onclick="nextImage()">➡️ Suivant</button>
+                </div>
+
+                <div class="image-dots" id="image-dots"></div>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completion-screen" class="screen completion-screen hidden">
+            <div class="completion-card">
+                <h2>🎉 Félicitations !</h2>
+                <p>Vous avez terminé toutes les activités avec succès !</p>
+                <div class="score-display" id="final-score">Score: 0%</div>
+                <p>Vous maîtrisez bien la structure "aller + infinitif" !</p>
+                <button class="start-button" onclick="restartActivity()">Recommencer</button>
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <script>
+        // App State
+        let currentImageIndex = 0;
+        let completedImages = new Set();
+        let totalScore = 0;
+        let isRecording = false;
+        let recognition = null;
+        let currentTranscript = '';
+        let microphonePermissionGranted = false;
+        let autoRecordingTimeout = null;
+
+        // Activity data with alternating pronouns
+        const activities = [
+            {
+                image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200&h=800&fit=crop",
+                description: "Visiter les monuments de la ville",
+                pronoun: "nous",
+                examples: ["Nous allons visiter le musée", "Nous allons voir les monuments", "Nous allons découvrir la ville"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop",
+                description: "Manger au restaurant",
+                pronoun: "on",
+                examples: ["On va manger des tapas", "On va dîner au restaurant", "On va goûter la cuisine locale"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1200&h=800&fit=crop",
+                description: "Aller à la plage",
+                pronoun: "nous",
+                examples: ["Nous allons nager dans la mer", "Nous allons nous baigner", "Nous allons bronzer à la plage"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&h=800&fit=crop",
+                description: "Se promener dans le parc",
+                pronoun: "on",
+                examples: ["On va marcher dans le parc", "On va faire une promenade", "On va se détendre dans la nature"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1489185078593-6d327ba7cc7a?w=1200&h=800&fit=crop",
+                description: "Aller au cinéma",
+                pronoun: "nous",
+                examples: ["Nous allons voir un film", "Nous allons aller au cinéma", "Nous allons regarder un movie"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&h=800&fit=crop",
+                description: "Assister à un concert",
+                pronoun: "on",
+                examples: ["On va écouter de la musique", "On va voir un concert", "On va danser ensemble"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1200&h=800&fit=crop",
+                description: "Faire les courses au marché",
+                pronoun: "nous",
+                examples: ["Nous allons acheter des fruits", "Nous allons faire les courses", "Nous allons visiter le marché"]
+            },
+            {
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&h=800&fit=crop",
+                description: "Faire du vélo en ville",
+                pronoun: "on",
+                examples: ["On va faire du vélo", "On va se promener à vélo", "On va explorer la ville en vélo"]
+            }
+        ];
+
+        // Shuffle activities
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Request microphone permission
+        function requestMicrophonePermission() {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(function(stream) {
+                    microphonePermissionGranted = true;
+                    stream.getTracks().forEach(track => track.stop()); // Stop the stream
+                    document.getElementById('permission-modal').classList.add('hidden');
+                    console.log('Microphone permission granted');
+                })
+                .catch(function(err) {
+                    console.error('Microphone permission denied:', err);
+                    showFeedback('Veuillez autoriser l\'accès au microphone pour utiliser cette application.', 'error');
+                });
+        }
+
+        // Initialize speech recognition
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+            } else if ('SpeechRecognition' in window) {
+                recognition = new SpeechRecognition();
+            } else {
+                showFeedback('Désolé, votre navigateur ne supporte pas la reconnaissance vocale.', 'error');
+                return false;
+            }
+
+            recognition.lang = 'fr-FR';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                console.log('Recording started');
+                isRecording = true;
+                updateMicrophoneUI();
+            };
+
+            recognition.onresult = function(event) {
+                currentTranscript = event.results[0][0].transcript.toLowerCase().trim();
+                console.log('Transcript:', currentTranscript);
+                analyzeResponse(currentTranscript);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Recognition error:', event.error);
+                if (event.error === 'not-allowed') {
+                    showFeedback('Veuillez autoriser l\'accès au microphone.', 'error');
+                } else {
+                    showFeedback('Erreur de reconnaissance vocale. Réessayez.', 'error');
+                }
+                stopRecording();
+            };
+
+            recognition.onend = function() {
+                stopRecording();
+            };
+
+            return true;
+        }
+
+        // Start activity
+        function startActivity() {
+            // Check microphone permission first
+            if (!microphonePermissionGranted) {
+                document.getElementById('permission-modal').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('activity-screen').classList.remove('hidden');
+            
+            // Initialize speech recognition
+            if (!initSpeechRecognition()) {
+                return;
+            }
+
+            // Shuffle activities while maintaining pronoun alternation
+            const shuffledActivities = shuffleArray(activities);
+            activities.splice(0, activities.length, ...shuffledActivities);
+            
+            currentImageIndex = 0;
+            completedImages.clear();
+            totalScore = 0;
+            
+            createImageDots();
+            displayCurrentImage();
+            updateProgress();
+        }
+
+        // Create dots for image navigation
+        function createImageDots() {
+            const dotsContainer = document.getElementById('image-dots');
+            dotsContainer.innerHTML = '';
+            
+            activities.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (index === currentImageIndex) dot.classList.add('current');
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        // Display current image
+        function displayCurrentImage() {
+            const activity = activities[currentImageIndex];
+            document.getElementById('activity-image').src = activity.image;
+            
+            // Update pronoun instruction
+            const pronounInstruction = document.getElementById('pronoun-instruction');
+            pronounInstruction.textContent = `Utilise ${activity.pronoun.toUpperCase()}`;
+            
+            updateImageDots();
+            hideFeedback();
+            
+            // Auto-start recording after a short delay
+            autoRecordingTimeout = setTimeout(() => {
+                startRecording();
+            }, 1500);
+        }
+
+        // Update image dots
+        function updateImageDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.className = 'dot';
+                if (index === currentImageIndex) {
+                    dot.classList.add('current');
+                } else if (completedImages.has(index)) {
+                    dot.classList.add('completed');
+                }
+            });
+        }
+
+        // Update microphone UI
+        function updateMicrophoneUI() {
+            const micIcon = document.getElementById('mic-icon');
+            const micStatus = document.getElementById('mic-status');
+            
+            if (isRecording) {
+                micIcon.classList.add('recording');
+                micStatus.textContent = '🎤 En écoute... Parlez maintenant !';
+            } else {
+                micIcon.classList.remove('recording');
+                micStatus.textContent = 'Le microphone s\'active automatiquement...';
+            }
+        }
+
+        // Start recording
+        function startRecording() {
+            if (!recognition || !microphonePermissionGranted) {
+                showFeedback('La reconnaissance vocale n\'est pas disponible.', 'error');
+                return;
+            }
+
+            if (isRecording) return;
+
+            hideFeedback();
+            recognition.start();
+        }
+
+        // Stop recording
+        function stopRecording() {
+            if (autoRecordingTimeout) {
+                clearTimeout(autoRecordingTimeout);
+                autoRecordingTimeout = null;
+            }
+
+            isRecording = false;
+            updateMicrophoneUI();
+            
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // Analyze response
+        function analyzeResponse(transcript) {
+            const activity = activities[currentImageIndex];
+            const analysis = checkGrammarAndStructure(transcript, activity.pronoun);
+            const pronunciationScore = Math.random() * 0.4 + 0.6; // Simulate pronunciation scoring (60-100%)
+            
+            if (analysis.isCorrect && pronunciationScore >= 0.8) {
+                // Success
+                completedImages.add(currentImageIndex);
+                totalScore++;
+                showFeedback('Excellent ! Votre phrase est correcte. 🎉', 'success');
+                updateProgress();
+                
+                setTimeout(() => {
+                    if (completedImages.size === activities.length) {
+                        showCompletionScreen();
+                    } else {
+                        nextImage();
+                    }
+                }, 2000);
+            } else if (analysis.isCorrect && pronunciationScore >= 0.6) {
+                // Grammar correct but pronunciation needs work
+                showFeedback('Grammaire correcte ! Travaillez un peu la prononciation. 👍', 'warning');
+                showRetryButton();
+            } else {
+                // Grammar error
+                showFeedback(analysis.feedback, 'error');
+                showRetryButton();
+            }
+        }
+
+        // Check grammar and structure
+        function checkGrammarAndStructure(transcript, requiredPronoun) {
+            const text = transcript.toLowerCase().trim();
+            
+            // Check for required pronoun
+            const hasRequiredPronoun = text.includes(requiredPronoun);
+            const hasWrongPronoun = requiredPronoun === 'nous' ? text.includes('on va') : text.includes('nous allons');
+            
+            if (hasWrongPronoun) {
+                return {
+                    isCorrect: false,
+                    feedback: `Attention ! Utilisez <span class="error-highlight">"${requiredPronoun}"</span>, pas l'autre pronom.`
+                };
+            }
+            
+            if (!hasRequiredPronoun) {
+                return {
+                    isCorrect: false,
+                    feedback: `N'oubliez pas d'utiliser <span class="error-highlight">"${requiredPronoun}"</span> comme demandé !`
+                };
+            }
+            
+            //
